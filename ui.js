@@ -10,7 +10,7 @@ var UI = (function () {
     againBtn: $('againBtn'), again2Btn: $('again2Btn'), shareBtn: $('shareBtn'), homeBtn: $('homeBtn'),
     toast: $('toast'), muteBtn: $('muteBtn'), pauseBtn: $('pauseBtn'),
     banner: $('banner'), bannerWave: $('bannerWave'), bannerSub: $('bannerSub'),
-    progFill: $('progFill'),
+    progFill: $('progFill'), bossBar: $('bossBar'), bossFill: $('bossFill'),
     startBtn: $('startBtn'), howBtn: $('howBtn'), howClose: $('howClose'),
     resumeBtn: $('resumeBtn'), restartBtn: $('restartBtn'), quitBtn: $('quitBtn')
   };
@@ -81,6 +81,13 @@ var UI = (function () {
     var max = R.G.waveSize || total || 1;
     var pct = Math.max(0, Math.min(1, left / max));
     el.progFill.style.transform = 'scaleX(' + pct.toFixed(3) + ')';
+    var boss = R.bossInfo ? R.bossInfo() : null;
+    if (boss) {
+      el.bossBar.classList.remove('hidden');
+      el.bossFill.style.transform = 'scaleX(' + Math.max(0, boss.hp / boss.max).toFixed(3) + ')';
+    } else {
+      el.bossBar.classList.add('hidden');
+    }
   }
 
   function bestLine() {
