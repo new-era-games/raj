@@ -2,7 +2,7 @@
 var Sfx = (function () {
   var ctx = null, master = null, noise = null;
   var muted = (localStorage.getItem('raj_muted') === '1');
-  var chargeOsc = null, chargeGain = null;
+  var chargeOsc = null, chargeGain = null, chargeFilter = null, chargeSrc = null;
 
   function ac() {
     if (!ctx) {
@@ -84,31 +84,36 @@ var Sfx = (function () {
       tone('triangle', 262, 262, 0.14, 0.14, 0.15);
       tone('triangle', 196, 196, 0.42, 0.15, 0.3);
     },
+    // charge = a rising air hiss (filtered noise), deliberately not a musical tone
     chargeStart: function () {
       var c = ac(); if (!c || muted) return;
       this.chargeStop();
-      chargeOsc = c.createOscillator();
+      chargeSrc = c.createBufferSource();
+      chargeSrc.buffer = noise;
+      chargeSrc.loop = true;
+      chargeFilter = c.createBiquadFilter();
+      chargeFilter.type = 'bandpass';
+      chargeFilter.frequency.setValueAtTime(420, c.currentTime);
+      chargeFilter.Q.value = 1.1;
       chargeGain = c.createGain();
-      chargeOsc.type = 'sine';
-      chargeOsc.frequency.setValueAtTime(220, c.currentTime);
       chargeGain.gain.setValueAtTime(0.0001, c.currentTime);
-      chargeGain.gain.exponentialRampToValueAtTime(0.05, c.currentTime + 0.05);
-      chargeOsc.connect(chargeGain); chargeGain.connect(master);
-      chargeOsc.start();
+      chargeGain.gain.exponentialRampToValueAtTime(0.05, c.currentTime + 0.06);
+      chargeSrc.connect(chargeFilter); chargeFilter.connect(chargeGain); chargeGain.connect(master);
+      chargeSrc.start();
     },
     chargeUpdate: function (p) {
-      if (!chargeOsc || !ctx) return;
-      chargeOsc.frequency.setTargetAtTime(220 + p * 620, ctx.currentTime, 0.03);
+      if (!chargeFilter || !ctx) return;
+      chargeFilter.frequency.setTargetAtTime(420 + p * 2100, ctx.currentTime, 0.04);
     },
     chargeStop: function () {
-      if (!chargeOsc || !ctx) return;
+      if (!chargeSrc || !ctx) return;
       var t = ctx.currentTime;
       try {
         chargeGain.gain.cancelScheduledValues(t);
         chargeGain.gain.setTargetAtTime(0.0001, t, 0.02);
-        chargeOsc.stop(t + 0.08);
+        chargeSrc.stop(t + 0.1);
       } catch (e) {}
-      chargeOsc = null; chargeGain = null;
+      chargeSrc = null; chargeGain = null; chargeFilter = null;
     }
   };
 })();
