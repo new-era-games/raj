@@ -1,0 +1,209 @@
+/* رَجْع — screens, HUD and storage */
+var UI = (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    home: $('home'), howto: $('howto'), pause: $('pause'), over: $('over'),
+    hud: $('hud'), scoreVal: $('scoreVal'), waveVal: $('waveVal'), hearts: $('hearts'),
+    bestLine: $('bestLine'), rankLine: $('rankLine'), buildTag: $('buildTag'),
+    overTitle: $('overTitle'), overScore: $('overScore'), overSub: $('overSub'),
+    againBtn: $('againBtn'), again2Btn: $('again2Btn'), shareBtn: $('shareBtn'), homeBtn: $('homeBtn'),
+    toast: $('toast'), muteBtn: $('muteBtn'), pauseBtn: $('pauseBtn'),
+    startBtn: $('startBtn'), howBtn: $('howBtn'), howClose: $('howClose'),
+    resumeBtn: $('resumeBtn'), restartBtn: $('restartBtn'), quitBtn: $('quitBtn')
+  };
+
+  var toastT = null;
+  var lastScore = 0;
+  var endlessUnlocked = false;
+
+  function store(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function rankFor(s) {
+    if (s >= 3000) return 'أسطورة';
+    if (s >= 1500) return 'وحش';
+    if (s >= 700) return 'محترف';
+    if (s >= 250) return 'شاطر';
+    return 'مبتدئ';
+  }
+
+  function toast(msg, ms) {
+    el.toast.textContent = msg;
+    el.toast.classList.remove('hidden');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { el.toast.classList.add('hidden'); }, ms || 1800);
+  }
+
+  function hearts(hp, max) {
+    if (!el.hearts.children.length) {
+      var html = '';
+      for (var i = 0; i < max; i++) {
+        html += '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9A5.3 5.3 0 0 1 12 6.1 5.3 5.3 0 0 1 21.4 12c-1.9 4.3-9.4 9-9.4 9z"/></svg></span>';
+      }
+      el.hearts.innerHTML = html;
+    }
+    for (var j = 0; j < el.hearts.children.length; j++) {
+      el.hearts.children[j].classList.toggle('off', j >= hp);
+    }
+  }
+
+  function score(v) {
+    lastScore = v;
+    el.scoreVal.textContent = v;
+  }
+
+  function waveBanner(n) {
+    el.waveVal.textContent = 'الموجة ' + n;
+    if (n === 6) toast('الوحش الكبير', 2200);
+    else if (n > 1) toast('الموجة ' + n, 1400);
+  }
+
+  function bestLine() {
+    var best = parseInt(store('raj_best', '0'), 10) || 0;
+    el.bestLine.textContent = 'أحسن نتيجة: ' + best;
+    el.rankLine.textContent = 'رتبتك: ' + rankFor(best);
+  }
+
+  function showHome() {
+    el.home.classList.remove('hidden');
+    el.over.classList.add('hidden');
+    el.pause.classList.add('hidden');
+    el.hud.classList.add('hidden');
+    bestLine();
+  }
+
+  function hideAll() {
+    el.home.classList.add('hidden');
+    el.over.classList.add('hidden');
+    el.pause.classList.add('hidden');
+    el.howto.classList.add('hidden');
+  }
+
+  function onStart() {
+    hideAll();
+    el.hud.classList.remove('hidden');
+    score(0);
+    el.waveVal.textContent = 'الموجة 1';
+    el.muteBtn.classList.toggle('muted', Sfx.isMuted());
+    if (!store('raj_seen', '')) {
+      save('raj_seen', '1');
+      toast('امسك صوابعك في أي حتة، وسيب', 2600);
+    }
+  }
+
+  function endScreen(win) {
+    el.hud.classList.add('hidden');
+    el.over.classList.remove('hidden');
+    var s = R.G.score, best = R.G.best;
+    el.overScore.textContent = s;
+    el.overSub.textContent = 'أحسن نتيجة: ' + best + '  ·  رتبتك: ' + rankFor(s);
+    if (win) {
+      el.overTitle.textContent = 'خلّصتها';
+      el.againBtn.textContent = 'وضع اللا نهاية';
+      el.againBtn.dataset.mode = 'endless';
+      el.again2Btn.classList.remove('hidden');
+      el.again2Btn.textContent = 'العب من الأول';
+      endlessUnlocked = true;
+    } else {
+      el.overTitle.textContent = 'خلصت';
+      el.againBtn.textContent = 'العب تاني';
+      el.againBtn.dataset.mode = 'normal';
+      el.again2Btn.classList.add('hidden');
+    }
+  }
+
+  function gameOver(g) { endScreen(false); }
+  function victory(g) { endScreen(true); }
+
+  function shareText() {
+    var s = lastScore;
+    return 'عملت ' + s + ' نقطة في رَجْع، ورتبتي ' + rankFor(s) + '. جرّب تكسرها: ' + location.origin + location.pathname;
+  }
+
+  function copyShare() {
+    var txt = shareText();
+    var done = function () { toast('اتنسخت. ابعتلك براحتك', 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('مقدرتش أنسخ', 1800); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function bind() {
+    el.startBtn.addEventListener('click', function () {
+      Sfx.unlock(); Sfx.ui();
+      el.home.classList.add('hidden');
+      R.start(false);
+    });
+
+    el.howBtn.addEventListener('click', function () { Sfx.ui(); el.howto.classList.remove('hidden'); });
+    el.howClose.addEventListener('click', function () { Sfx.ui(); el.howto.classList.add('hidden'); });
+
+    el.pauseBtn.addEventListener('click', function () {
+      Sfx.ui();
+      R.pause();
+      el.pause.classList.remove('hidden');
+    });
+    el.resumeBtn.addEventListener('click', function () { Sfx.ui(); el.pause.classList.add('hidden'); R.resume(); });
+    el.restartBtn.addEventListener('click', function () { Sfx.ui(); el.pause.classList.add('hidden'); R.start(false); });
+    el.quitBtn.addEventListener('click', function () { Sfx.ui(); R.home(); showHome(); });
+
+    el.againBtn.addEventListener('click', function () {
+      Sfx.ui();
+      var mode = el.againBtn.dataset.mode;
+      R.start(mode === 'endless');
+    });
+    el.again2Btn.addEventListener('click', function () { Sfx.ui(); R.start(false); });
+    el.shareBtn.addEventListener('click', function () { Sfx.ui(); copyShare(); });
+    el.homeBtn.addEventListener('click', function () { Sfx.ui(); R.home(); showHome(); });
+
+    el.muteBtn.addEventListener('click', function () {
+      var m = !Sfx.isMuted();
+      Sfx.setMuted(m);
+      el.muteBtn.classList.toggle('muted', m);
+      if (!m) Sfx.ui();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && R.G.state === 'play') {
+        R.pause();
+        el.pause.classList.remove('hidden');
+      }
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.code === 'Escape' && R.G.state === 'play') { R.pause(); el.pause.classList.remove('hidden'); }
+    });
+  }
+
+  function boot() {
+    bind();
+    el.buildTag.textContent = 'نسخة ' + R.build;
+    el.muteBtn.classList.toggle('muted', Sfx.isMuted());
+    showHome();
+    R.init();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
+          reg.update && reg.update();
+        }).catch(function () {});
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  return {
+    hearts: hearts, score: score, waveBanner: waveBanner, onStart: onStart,
+    gameOver: gameOver, victory: victory, toast: toast, rankFor: rankFor, showHome: showHome
+  };
+})();

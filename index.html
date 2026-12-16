@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>رَجْع</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <canvas id="game"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-row">
+      <div class="hud-left">
+        <button id="pauseBtn" class="icon-btn" aria-label="إيقاف">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.4" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1.4" fill="currentColor"/></svg>
+        </button>
+        <button id="muteBtn" class="icon-btn" aria-label="الصوت">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4z" fill="currentColor"/><path id="wave1" d="M15.4 8.6a4.6 4.6 0 0 1 0 6.8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path id="wave2" d="M18 6.2a8 8 0 0 1 0 11.6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="hud-score"><span id="scoreVal">0</span><span class="hud-score-label">نقطة</span></div>
+      <div class="hud-right"><div id="hearts" class="hearts"></div></div>
+    </div>
+    <div class="hud-wave"><span id="waveVal">الموجة 1</span></div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div id="home" class="screen">
+    <div class="home-inner">
+      <div class="mark">رَجْع</div>
+      <div class="tagline">مفيش موتور. كل طلقة بتدفعك لورا.</div>
+      <button id="startBtn" class="btn btn-primary">ابدأ</button>
+      <div class="home-meta">
+        <div id="bestLine" class="best-line">أحسن نتيجة: 0</div>
+        <div id="rankLine" class="rank-line">رتبتك: مبتدئ</div>
+      </div>
+      <div class="home-links">
+        <button id="howBtn" class="btn btn-ghost">إزاي تلعب</button>
+      </div>
+      <div class="home-foot">
+        <span id="buildTag">نسخة 1.0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO ============ -->
+  <div id="howto" class="sheet hidden">
+    <div class="sheet-inner">
+      <h2>إزاي تلعب</h2>
+      <div class="steps">
+        <div class="step"><span class="num">١</span><p><b>امسك</b> صوابعك في أي حتة على الشاشة. هيطلع منك خط ناحية صوابعك، وسهم في العكس بيوريك هتتزق فين.</p></div>
+        <div class="step"><span class="num">٢</span><p><b>سيب</b> صوابعك: بتضرب ناحية صوابعك، وجسمك بيتزق في الاتجاه العكس. مفيش موتور غير ده.</p></div>
+        <div class="step"><span class="num">٣</span><p>كل ما تمسك <b>أطول</b>، الطلقة تبقى أقوى والرجعة أبعد. المسكة الطويلة بتخترق أكتر من واحد.</p></div>
+        <div class="step"><span class="num">٤</span><p>خلي بالك من <b>الوحوش</b> اللي بتقرب منك، ومن <b>الصواريخ</b> اللي بترميها. الصاروخ بياخد منك قلب.</p></div>
+        <div class="step"><span class="num">٥</span><p>كل قتلة بتكبّر <b>الكومبو</b>. لو سبت الضرب ٣ ثواني، الكومبو بيرجع من الأول.</p></div>
+        <div class="step"><span class="num">٦</span><p>خلّص <b>٦ موجات</b> توصل للوحش الكبير وتخلص اللعبة. بعدها وضع اللا نهاية بيتفتح.</p></div>
+      </div>
+      <button id="howClose" class="btn btn-primary">فهمت</button>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pause" class="sheet hidden">
+    <div class="sheet-inner sheet-center">
+      <h2>واقف</h2>
+      <div class="sheet-btns">
+        <button id="resumeBtn" class="btn btn-primary">كمّل</button>
+        <button id="restartBtn" class="btn btn-ghost">من الأول</button>
+        <button id="quitBtn" class="btn btn-ghost">الرئيسية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GAME OVER ============ -->
+  <div id="over" class="sheet hidden">
+    <div class="sheet-inner sheet-center">
+      <h2 id="overTitle">خلصت</h2>
+      <div class="result">
+        <div class="result-score"><span id="overScore">0</span></div>
+        <div class="result-label">نقطة</div>
+        <div class="result-sub" id="overSub">أحسن نتيجة: 0</div>
+      </div>
+      <div class="sheet-btns">
+        <button id="againBtn" class="btn btn-primary">العب تاني</button>
+        <button id="again2Btn" class="btn btn-ghost hidden">العب من الأول</button>
+        <button id="shareBtn" class="btn btn-ghost">انسخ النتيجة</button>
+        <button id="homeBtn" class="btn btn-ghost">الرئيسية</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
