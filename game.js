@@ -5,7 +5,7 @@ var R = (function () {
 var cv = document.getElementById('game');
 var ctx = cv.getContext('2d', { alpha: false });
 var W = 360, H = 640, DPR = 1, bg = null;
-var BUILD = '1.4';
+var BUILD = '1.5';
 
 var CFG = {
   chargeTime: 0.55,     // seconds to full charge
@@ -230,7 +230,8 @@ function hurt() {
 }
 
 function die() {
-  G.state = 'over';
+  G.state = 'dying';
+  G.endTimer = 0.9;
   G.victory = false;
   burst(P.x, P.y, 46, 420, '#ffc24b', 4);
   ring(P.x, P.y, 10, 190, 0.7, 6, '#ffc24b');
@@ -238,7 +239,6 @@ function die() {
   G.newBest = G.score > G.best;
   if (G.newBest) { G.best = G.score; save('raj_best', G.best); }
   save('raj_runs', (+store('raj_runs', '0')) + 1);
-  if (window.UI) UI.gameOver(G);
 }
 
 /* ---------- input ---------- */
@@ -332,13 +332,15 @@ function nextWave() {
 }
 
 function win() {
-  G.state = 'win';
+  G.state = 'winning';
+  G.endTimer = 1.15;
   G.victory = true;
   G.newBest = G.score > G.best;
   if (G.newBest) { G.best = G.score; save('raj_best', G.best); }
   save('raj_endless', '1');
   Sfx.clear();
-  if (window.UI) UI.victory(G);
+  burst(P.x, P.y, 40, 340, '#ffd98a', 4);
+  ring(P.x, P.y, 10, 260, 1.0, 5, '#4ce0b3');
 }
 
 /* ---------- enemies ---------- */
@@ -866,6 +868,16 @@ function frame(ts) {
     var dt = raw;
     if (G.hitstop > 0) { G.hitstop -= raw; dt *= 0.12; }
     update(dt);
+  } else if (G.state === 'dying' || G.state === 'winning') {
+    updateEffects(raw);
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - raw * 46);
+    if (G.hurtFlash > 0) G.hurtFlash = Math.max(0, G.hurtFlash - raw * 2.2);
+    G.endTimer -= raw;
+    if (G.endTimer <= 0) {
+      var wasWin = G.state === 'winning';
+      G.state = wasWin ? 'win' : 'over';
+      if (window.UI) { if (wasWin) UI.victory(G); else UI.gameOver(G); }
+    }
   }
   render(ts / 1000);
 }
@@ -876,7 +888,7 @@ function reset() {
   G.wavePhase = 'intro'; G.waveTimer = 0;
   G.queue = []; G.spawnT = 0; G.shake = 0; G.hitstop = 0;
   G.flash = 0; G.hurtFlash = 0; G.elapsed = 0; G.kills = 0; G.cd = 0;
-  G.hintT = 0; G.firstSpawnNear = false; G.tutorial = false;
+  G.hintT = 0; G.firstSpawnNear = false; G.tutorial = false; G.endTimer = 0; G.newBest = false;
   bullets.length = 0; ebullets.length = 0; enemies.length = 0;
   parts.length = 0; rings.length = 0; floats.length = 0;
   resetPlayer();
@@ -919,6 +931,12 @@ return {
   devStartAt: function (n) { start(false); G.wave = 0; startWave(n); },
   devEnd: function (winNow) { if (winNow) { win(); } else { P.hp = 0; die(); } },
   get enemies() { return enemies.length; },
+  bossInfo: function () {
+    for (var i = 0; i < enemies.length; i++) {
+      if (enemies[i].type === 'boss') return { hp: Math.max(0, enemies[i].hp), max: enemies[i].maxhp };
+    }
+    return null;
+  },
   nearest: function () {
     var best = null, bd = 1e9, i, e, d;
     for (i = 0; i < enemies.length; i++) {
