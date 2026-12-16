@@ -1,5 +1,5 @@
 /* رَجْع — offline cache. Bump VERSION on every deploy so phones pick up the new build. */
-var VERSION = 'raj-1.0.0';
+var VERSION = 'raj-1.1.0';
 var ASSETS = [
   './',
   'index.html',
@@ -11,7 +11,8 @@ var ASSETS = [
   'cairo-lat.woff2',
   'manifest.webmanifest',
   'icon-192.png',
-  'icon-512.png'
+  'icon-512.png',
+  'download.html'
 ];
 
 self.addEventListener('install', function (e) {
