@@ -5,7 +5,7 @@ var R = (function () {
 var cv = document.getElementById('game');
 var ctx = cv.getContext('2d', { alpha: false });
 var W = 360, H = 640, DPR = 1, bg = null;
-var BUILD = '1.3';
+var BUILD = '1.4';
 
 var CFG = {
   chargeTime: 0.55,     // seconds to full charge
@@ -235,7 +235,8 @@ function die() {
   burst(P.x, P.y, 46, 420, '#ffc24b', 4);
   ring(P.x, P.y, 10, 190, 0.7, 6, '#ffc24b');
   Sfx.over();
-  if (G.score > G.best) { G.best = G.score; save('raj_best', G.best); }
+  G.newBest = G.score > G.best;
+  if (G.newBest) { G.best = G.score; save('raj_best', G.best); }
   save('raj_runs', (+store('raj_runs', '0')) + 1);
   if (window.UI) UI.gameOver(G);
 }
@@ -333,7 +334,8 @@ function nextWave() {
 function win() {
   G.state = 'win';
   G.victory = true;
-  if (G.score > G.best) { G.best = G.score; save('raj_best', G.best); }
+  G.newBest = G.score > G.best;
+  if (G.newBest) { G.best = G.score; save('raj_best', G.best); }
   save('raj_endless', '1');
   Sfx.clear();
   if (window.UI) UI.victory(G);
