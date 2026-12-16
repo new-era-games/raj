@@ -5,7 +5,7 @@ var R = (function () {
 var cv = document.getElementById('game');
 var ctx = cv.getContext('2d', { alpha: false });
 var W = 360, H = 640, DPR = 1, bg = null;
-var BUILD = '1.2';
+var BUILD = '1.3';
 
 var CFG = {
   chargeTime: 0.55,     // seconds to full charge
@@ -292,10 +292,10 @@ function bindInput() {
 /* ---------- waves ---------- */
 var WAVES = [
   { crawlers: 3 },
+  { crawlers: 5, spitters: 1 },
   { crawlers: 6, spitters: 1 },
-  { crawlers: 7, spitters: 2 },
+  { crawlers: 7, spitters: 2, darters: 1 },
   { crawlers: 8, spitters: 2, darters: 2 },
-  { crawlers: 10, spitters: 3, darters: 3 },
   { boss: 1 }
 ];
 
@@ -356,7 +356,7 @@ function spawn(type, sx, sy) {
   if (type === 'crawler') { e.r = 13; e.hp = 1; e.speed = 58 + Math.min(40, w * 5); }
   else if (type === 'spitter') { e.r = 16; e.hp = 2; e.speed = 46 + Math.min(20, w * 3); }
   else if (type === 'darter') { e.r = 12; e.hp = 1; e.speed = 250 + Math.min(90, w * 8); }
-  else if (type === 'boss') { e.r = 42; e.hp = 26 + Math.min(16, w * 2); e.speed = 26; e.timer = 2.4; }
+  else if (type === 'boss') { e.r = 42; e.hp = 22 + Math.min(14, w * 2); e.speed = 26; e.timer = 2.4; }
   e.maxhp = e.hp;
   enemies.push(e);
   ring(e.x, e.y, 2, e.r + 14, 0.4, 2, type === 'boss' ? '#ff3b6b' : '#ff6b8a');
@@ -434,7 +434,7 @@ function updateEnemies(dt) {
         ring(e.x, e.y, e.r, e.r + 46, 0.45, 4, '#ff3b6b');
         G.shake = Math.max(G.shake, 5);
       }
-      if (e.t % 6 < dt) {
+      if (e.t % 7 < dt) {
         var a = Math.random() * 6.2832;
         enemies.push({ id: nextId++, type: 'crawler', x: e.x + Math.cos(a) * 74, y: e.y + Math.sin(a) * 74, r: 13, hp: 1, maxhp: 1, speed: 70, flash: 0, t: 0, timer: 1, ang: 0, dash: 0, dvx: 0, dvy: 0 });
       }
@@ -472,6 +472,23 @@ function updateBullets(dt) {
     if (b.life <= 0 || b.x < -40 || b.x > W + 40 || b.y < -40 || b.y > H + 40) { ebullets.splice(i, 1); continue; }
     if (P.inv <= 0 && dist(b.x, b.y, P.x, P.y) < b.r + P.r * 0.85) { ebullets.splice(i, 1); hurt(); }
   }
+}
+
+function healFx() {
+  floats.push({ heart: true, x: P.x, y: P.y - P.r - 8, t: 0, life: 1.1, color: '#4ce0b3', size: 18, text: '' });
+}
+
+function drawHeart(x, y, s, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.35);
+  ctx.bezierCurveTo(x - s * 0.9, y - s * 0.35, x - s * 0.35, y - s * 0.95, x, y - s * 0.4);
+  ctx.bezierCurveTo(x + s * 0.35, y - s * 0.95, x + s * 0.9, y - s * 0.35, x, y + s * 0.35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
 function updateEffects(dt) {
@@ -528,7 +545,7 @@ function update(dt) {
   if (G.wavePhase === 'clear') {
     G.waveTimer -= dt;
     if (G.waveTimer <= 0) {
-      if (P.hp < CFG.maxHearts) { P.hp++; updateHearts(); ring(P.x, P.y, 6, 70, 0.5, 3, '#4ce0b3'); }
+      if (P.hp < CFG.maxHearts) { P.hp++; updateHearts(); ring(P.x, P.y, 6, 70, 0.5, 3, '#4ce0b3'); healFx(); }
       if (G.wave >= WAVES.length && !G.endless) { win(); return; }
       startWave(G.wave + 1);
     }
@@ -575,6 +592,7 @@ function drawFloats() {
   for (i = 0; i < floats.length; i++) {
     o = floats[i];
     a = Math.max(0, 1 - o.t / o.life);
+    if (o.heart) { drawHeart(o.x, o.y, o.size, o.color, a); continue; }
     ctx.globalAlpha = a;
     ctx.fillStyle = o.color;
     ctx.font = '800 ' + o.size + 'px CairoR, system-ui, sans-serif';
@@ -727,6 +745,22 @@ function drawEnemies() {
       ctx.moveTo(e.r * 1.3, 0); ctx.lineTo(-e.r, e.r * 0.62); ctx.lineTo(-e.r * 0.4, 0); ctx.lineTo(-e.r, -e.r * 0.62);
       ctx.closePath(); ctx.fill();
     } else {
+      // boss: spiked ring + charge glow before it fires
+      var tel = e.timer < 0.55 ? (1 - e.timer / 0.55) : 0;
+      ctx.fillStyle = e.flash > 0 ? '#ffffff' : col;
+      for (k = 0; k < 10; k++) {
+        var sa = k / 10 * 6.2832 + e.t * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(sa) * e.r * 1.32, Math.sin(sa) * e.r * 1.32);
+        ctx.lineTo(Math.cos(sa + 0.28) * e.r * 0.92, Math.sin(sa + 0.28) * e.r * 0.92);
+        ctx.lineTo(Math.cos(sa - 0.28) * e.r * 0.92, Math.sin(sa - 0.28) * e.r * 0.92);
+        ctx.closePath(); ctx.fill();
+      }
+      if (tel > 0) {
+        ctx.strokeStyle = 'rgba(255,90,110,' + (0.25 + tel * 0.6).toFixed(2) + ')';
+        ctx.lineWidth = 3 + tel * 5;
+        ctx.beginPath(); ctx.arc(0, 0, e.r * (1.15 + tel * 0.5), 0, 6.2832); ctx.stroke();
+      }
       ctx.beginPath(); ctx.arc(0, 0, e.r, 0, 6.2832); ctx.fill();
       ctx.fillStyle = 'rgba(10,11,17,0.5)';
       ctx.beginPath(); ctx.arc(0, 0, e.r * 0.56, 0, 6.2832); ctx.fill();
