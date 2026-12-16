@@ -61,28 +61,28 @@ var Sfx = (function () {
       burst(0.09 + p * 0.06, 0.16 + p * 0.14, 900 + p * 900, 0.7);
       tone('sine', 190 + p * 60, 60, 0.12 + p * 0.1, 0.18 + p * 0.12);
     },
-    kill: function (n) {
-      var base = 420 + Math.min(8, n || 0) * 55;
-      tone('square', base, base * 0.6, 0.09, 0.07);
+    // fixed pitch (tiny random drift only) so a kill streak never turns into a melody
+    kill: function () {
+      var base = 470 + Math.random() * 40;
+      tone('square', base, base * 0.62, 0.08, 0.06);
       burst(0.05, 0.07, 2600, 1.6);
     },
     hurt: function () {
       tone('sawtooth', 180, 50, 0.3, 0.22);
       burst(0.16, 0.12, 420, 0.6);
     },
+    // cues are single hits, not motifs
     wave: function () {
-      tone('triangle', 392, 392, 0.1, 0.12);
-      tone('triangle', 587, 587, 0.16, 0.12, 0.1);
+      tone('sine', 300, 210, 0.18, 0.13);
+      burst(0.1, 0.08, 700, 0.8);
     },
     clear: function () {
-      tone('triangle', 523, 523, 0.1, 0.13);
-      tone('triangle', 659, 659, 0.1, 0.13, 0.1);
-      tone('triangle', 784, 784, 0.22, 0.13, 0.2);
+      burst(0.34, 0.1, 1400, 0.7);
+      tone('sine', 180, 320, 0.3, 0.12);
     },
     over: function () {
-      tone('triangle', 330, 330, 0.14, 0.14);
-      tone('triangle', 262, 262, 0.14, 0.14, 0.15);
-      tone('triangle', 196, 196, 0.42, 0.15, 0.3);
+      tone('sine', 150, 60, 0.55, 0.18);
+      burst(0.4, 0.1, 260, 0.6);
     },
     // charge = a rising air hiss (filtered noise), deliberately not a musical tone
     chargeStart: function () {
