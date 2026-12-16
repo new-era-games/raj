@@ -69,7 +69,7 @@ var UI = (function () {
   function waveBanner(n) {
     el.waveVal.textContent = 'الموجة ' + n;
     if (n === 6) showBanner('الوحش الكبير', 'آخر موجة');
-    else if (n === 1) showBanner('الموجة ١', 'امسك صوابعك في أي حتة');
+    else if (n === 1) showBanner('الموجة 1', 'امسك صوابعك في أي حتة');
     else showBanner('الموجة ' + n, '');
   }
 
