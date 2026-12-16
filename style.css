@@ -78,6 +78,12 @@ body{position:fixed;inset:0;overflow:hidden}
 }
 .hud-prog i{position:absolute;inset:0;display:block;width:100%;transform-origin:right center;
   background:linear-gradient(90deg,rgba(255,194,75,.35),var(--amber));border-radius:3px;transition:transform .25s ease}
+.hud-boss{
+  position:relative;margin:10px auto 0;width:190px;height:6px;border-radius:6px;
+  background:rgba(255,59,107,.16);overflow:hidden;box-shadow:0 0 18px rgba(255,59,107,.25);
+}
+.hud-boss i{position:absolute;inset:0;display:block;width:100%;transform-origin:right center;
+  background:linear-gradient(90deg,#ff3b6b,#ff7d5c);border-radius:6px;transition:transform .18s ease}
 .hearts{display:flex;gap:5px}
 .hearts svg{width:20px;height:20px;display:block;filter:drop-shadow(0 0 8px rgba(255,59,107,.45))}
 .hearts svg path{fill:var(--red);transition:fill .2s}
