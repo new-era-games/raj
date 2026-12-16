@@ -5,7 +5,8 @@ var UI = (function () {
     home: $('home'), howto: $('howto'), pause: $('pause'), over: $('over'),
     hud: $('hud'), scoreVal: $('scoreVal'), waveVal: $('waveVal'), hearts: $('hearts'),
     bestLine: $('bestLine'), rankLine: $('rankLine'), buildTag: $('buildTag'),
-    overTitle: $('overTitle'), overScore: $('overScore'), overSub: $('overSub'),
+    overTitle: $('overTitle'), overScore: $('overScore'), overSub: $('overSub'), overWave: $('overWave'),
+    endlessBtn: $('endlessBtn'),
     againBtn: $('againBtn'), again2Btn: $('again2Btn'), shareBtn: $('shareBtn'), homeBtn: $('homeBtn'),
     toast: $('toast'), muteBtn: $('muteBtn'), pauseBtn: $('pauseBtn'),
     banner: $('banner'), bannerWave: $('bannerWave'), bannerSub: $('bannerSub'),
@@ -86,6 +87,8 @@ var UI = (function () {
     var best = parseInt(store('raj_best', '0'), 10) || 0;
     el.bestLine.textContent = 'أحسن نتيجة: ' + best;
     el.rankLine.textContent = 'رتبتك: ' + rankFor(best);
+    var un = store('raj_endless', '') === '1';
+    el.endlessBtn.classList.toggle('hidden', !un);
   }
 
   function showHome() {
@@ -121,7 +124,8 @@ var UI = (function () {
     el.over.classList.remove('hidden');
     var s = R.G.score, best = R.G.best;
     el.overScore.textContent = s;
-    el.overSub.textContent = 'أحسن نتيجة: ' + best + '  ·  رتبتك: ' + rankFor(s);
+    el.overSub.textContent = R.G.newBest ? 'رقم قياسي جديد' : ('أحسن نتيجة: ' + best);
+    el.overWave.textContent = win ? 'خلّصت الست موجات' : ('وصلت للموجة ' + R.G.wave);
     if (win) {
       el.overTitle.textContent = 'خلّصتها';
       el.againBtn.textContent = 'وضع اللا نهاية';
@@ -191,6 +195,11 @@ var UI = (function () {
       R.start(mode === 'endless');
     });
     el.again2Btn.addEventListener('click', function () { Sfx.ui(); R.start(false); });
+    el.endlessBtn.addEventListener('click', function () {
+      Sfx.ui();
+      el.home.classList.add('hidden');
+      R.start(true);
+    });
     el.shareBtn.addEventListener('click', function () { Sfx.ui(); copyShare(); });
     el.homeBtn.addEventListener('click', function () { Sfx.ui(); R.home(); showHome(); });
 
