@@ -68,6 +68,12 @@ body{position:fixed;inset:0;overflow:hidden}
 }
 .hud-score-label{font-size:11px;font-weight:600;color:var(--dim);letter-spacing:0;margin-top:4px}
 .hud-wave{margin-top:6px;text-align:center;font-size:12px;color:var(--dim);font-weight:600}
+.hud-prog{
+  position:relative;margin:8px auto 0;width:132px;height:3px;border-radius:3px;
+  background:rgba(255,255,255,.09);overflow:hidden;
+}
+.hud-prog i{position:absolute;inset:0;display:block;width:100%;transform-origin:right center;
+  background:linear-gradient(90deg,rgba(255,194,75,.35),var(--amber));border-radius:3px;transition:transform .25s ease}
 .hearts{display:flex;gap:5px}
 .hearts svg{width:20px;height:20px;display:block;filter:drop-shadow(0 0 8px rgba(255,59,107,.45))}
 .hearts svg path{fill:var(--red);transition:fill .2s}
@@ -86,6 +92,23 @@ body{position:fixed;inset:0;overflow:hidden}
 }
 .icon-btn:active{background:rgba(255,255,255,.12)}
 .icon-btn.muted #wave1,.icon-btn.muted #wave2{opacity:.15}
+
+.banner{
+  position:absolute;left:0;right:0;top:34%;z-index:8;text-align:center;
+  pointer-events:none;opacity:0;transform:translateY(8px);
+}
+.banner.show{animation:bannerIn 1.6s cubic-bezier(.2,.9,.2,1) forwards}
+.banner-wave{
+  font-size:34px;font-weight:900;letter-spacing:.5px;color:#fff3d6;
+  text-shadow:0 6px 30px rgba(255,170,60,.45),0 2px 6px rgba(0,0,0,.6);
+}
+.banner-sub{margin-top:6px;font-size:13px;font-weight:700;color:var(--dim)}
+@keyframes bannerIn{
+  0%{opacity:0;transform:translateY(14px) scale(.96)}
+  12%{opacity:1;transform:translateY(0) scale(1)}
+  72%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-10px) scale(1)}
+}
 
 /* ---------------- Screens ---------------- */
 .screen{
