@@ -5,7 +5,7 @@ var R = (function () {
 var cv = document.getElementById('game');
 var ctx = cv.getContext('2d', { alpha: false });
 var W = 360, H = 640, DPR = 1, bg = null;
-var BUILD = '1.1';
+var BUILD = '1.2';
 
 var CFG = {
   chargeTime: 0.55,     // seconds to full charge
@@ -356,7 +356,7 @@ function spawn(type, sx, sy) {
   if (type === 'crawler') { e.r = 13; e.hp = 1; e.speed = 58 + Math.min(40, w * 5); }
   else if (type === 'spitter') { e.r = 16; e.hp = 2; e.speed = 46 + Math.min(20, w * 3); }
   else if (type === 'darter') { e.r = 12; e.hp = 1; e.speed = 250 + Math.min(90, w * 8); }
-  else if (type === 'boss') { e.r = 42; e.hp = 34 + Math.min(20, w * 2); e.speed = 26; e.timer = 2.4; }
+  else if (type === 'boss') { e.r = 42; e.hp = 26 + Math.min(16, w * 2); e.speed = 26; e.timer = 2.4; }
   e.maxhp = e.hp;
   enemies.push(e);
   ring(e.x, e.y, 2, e.r + 14, 0.4, 2, type === 'boss' ? '#ff3b6b' : '#ff6b8a');
@@ -434,7 +434,7 @@ function updateEnemies(dt) {
         ring(e.x, e.y, e.r, e.r + 46, 0.45, 4, '#ff3b6b');
         G.shake = Math.max(G.shake, 5);
       }
-      if (e.t % 4.5 < dt) {
+      if (e.t % 6 < dt) {
         var a = Math.random() * 6.2832;
         enemies.push({ id: nextId++, type: 'crawler', x: e.x + Math.cos(a) * 74, y: e.y + Math.sin(a) * 74, r: 13, hp: 1, maxhp: 1, speed: 70, flash: 0, t: 0, timer: 1, ang: 0, dash: 0, dvx: 0, dvy: 0 });
       }
