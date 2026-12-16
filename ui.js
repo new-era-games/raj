@@ -8,11 +8,14 @@ var UI = (function () {
     overTitle: $('overTitle'), overScore: $('overScore'), overSub: $('overSub'),
     againBtn: $('againBtn'), again2Btn: $('again2Btn'), shareBtn: $('shareBtn'), homeBtn: $('homeBtn'),
     toast: $('toast'), muteBtn: $('muteBtn'), pauseBtn: $('pauseBtn'),
+    banner: $('banner'), bannerWave: $('bannerWave'), bannerSub: $('bannerSub'),
+    progFill: $('progFill'),
     startBtn: $('startBtn'), howBtn: $('howBtn'), howClose: $('howClose'),
     resumeBtn: $('resumeBtn'), restartBtn: $('restartBtn'), quitBtn: $('quitBtn')
   };
 
   var toastT = null;
+  var progT = null;
   var lastScore = 0;
   var endlessUnlocked = false;
 
@@ -52,10 +55,31 @@ var UI = (function () {
     el.scoreVal.textContent = v;
   }
 
+  var bannerT = null;
+  function showBanner(main, sub) {
+    el.bannerWave.textContent = main;
+    el.bannerSub.textContent = sub || '';
+    el.banner.classList.remove('show');
+    void el.banner.offsetWidth;
+    el.banner.classList.add('show');
+    clearTimeout(bannerT);
+    bannerT = setTimeout(function () { el.banner.classList.remove('show'); }, 1600);
+  }
+
   function waveBanner(n) {
     el.waveVal.textContent = 'الموجة ' + n;
-    if (n === 6) toast('الوحش الكبير', 2200);
-    else if (n > 1) toast('الموجة ' + n, 1400);
+    if (n === 6) showBanner('الوحش الكبير', 'آخر موجة');
+    else if (n === 1) showBanner('الموجة ١', 'امسك صوابعك في أي حتة');
+    else showBanner('الموجة ' + n, '');
+  }
+
+  function progress() {
+    if (!R || !R.G) return;
+    var total = R.G.queue.length + R.enemies;
+    var left = total;
+    var max = R.G.waveSize || total || 1;
+    var pct = Math.max(0, Math.min(1, left / max));
+    el.progFill.style.transform = 'scaleX(' + pct.toFixed(3) + ')';
   }
 
   function bestLine() {
@@ -65,6 +89,7 @@ var UI = (function () {
   }
 
   function showHome() {
+    if (progT) { clearInterval(progT); progT = null; }
     el.home.classList.remove('hidden');
     el.over.classList.add('hidden');
     el.pause.classList.add('hidden');
@@ -85,10 +110,10 @@ var UI = (function () {
     score(0);
     el.waveVal.textContent = 'الموجة 1';
     el.muteBtn.classList.toggle('muted', Sfx.isMuted());
-    if (!store('raj_seen', '')) {
-      save('raj_seen', '1');
-      toast('امسك صوابعك في أي حتة، وسيب', 2600);
-    }
+    if (!store('raj_seen', '')) save('raj_seen', '1');
+    progress();
+    if (progT) clearInterval(progT);
+    progT = setInterval(progress, 180);
   }
 
   function endScreen(win) {
@@ -112,12 +137,16 @@ var UI = (function () {
     }
   }
 
-  function gameOver(g) { endScreen(false); }
-  function victory(g) { endScreen(true); }
+  function gameOver(g) { if (progT) { clearInterval(progT); progT = null; } endScreen(false); }
+  function victory(g) { if (progT) { clearInterval(progT); progT = null; } endScreen(true); }
+
+  var GAME_URL = (location.protocol === 'http:' || location.protocol === 'https:')
+    ? (location.origin + location.pathname)
+    : 'https://new-era-games.github.io/raj/';
 
   function shareText() {
     var s = lastScore;
-    return 'عملت ' + s + ' نقطة في رَجْع، ورتبتي ' + rankFor(s) + '. جرّب تكسرها: ' + location.origin + location.pathname;
+    return 'عملت ' + s + ' نقطة في رَجْع، ورتبتي ' + rankFor(s) + '. جرّب تكسرها: ' + GAME_URL;
   }
 
   function copyShare() {
@@ -186,6 +215,7 @@ var UI = (function () {
 
   function boot() {
     bind();
+    if (location.protocol === 'file:' && $('getAppBtn')) $('getAppBtn').style.display = 'none';
     el.buildTag.textContent = 'نسخة ' + R.build;
     el.muteBtn.classList.toggle('muted', Sfx.isMuted());
     showHome();
