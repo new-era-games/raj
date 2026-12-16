@@ -206,7 +206,8 @@ body{position:fixed;inset:0;overflow:hidden}
 .result{margin:6px 0 18px}
 .result-score{font-size:62px;font-weight:900;line-height:1;color:var(--amber);text-shadow:0 8px 40px rgba(255,194,75,.3)}
 .result-label{font-size:13px;color:var(--dim);font-weight:700;margin-top:2px}
-.result-sub{font-size:13px;color:var(--dim);font-weight:600;margin-top:14px}
+.result-wave{font-size:13.5px;color:var(--amber);font-weight:800;margin-top:10px;opacity:.9}
+.result-sub{font-size:13px;color:var(--dim);font-weight:600;margin-top:8px}
 
 .toast{
   position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);
