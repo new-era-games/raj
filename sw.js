@@ -1,5 +1,5 @@
 /* رَجْع — offline cache. Bump VERSION on every deploy so phones pick up the new build. */
-var VERSION = 'raj-1.4.0';
+var VERSION = 'raj-1.5.0';
 var ASSETS = [
   './',
   'index.html',
