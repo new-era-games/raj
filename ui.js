@@ -135,7 +135,7 @@ var UI = (function () {
     el.overWave.textContent = win ? 'خلّصت الست موجات' : ('وصلت للموجة ' + R.G.wave);
     if (win) {
       el.overTitle.textContent = 'خلّصتها';
-      el.againBtn.textContent = 'وضع اللا نهاية';
+      el.againBtn.textContent = 'وضع اللانهاية';
       el.againBtn.dataset.mode = 'endless';
       el.again2Btn.classList.remove('hidden');
       el.again2Btn.textContent = 'العب من الأول';
@@ -162,7 +162,7 @@ var UI = (function () {
 
   function copyShare() {
     var txt = shareText();
-    var done = function () { toast('اتنسخت. ابعتلك براحتك', 1800); };
+    var done = function () { toast('اتنسخت', 1800); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(done, fallback);
     } else fallback();
