@@ -5,7 +5,7 @@ var R = (function () {
 var cv = document.getElementById('game');
 var ctx = cv.getContext('2d', { alpha: false });
 var W = 360, H = 640, DPR = 1, bg = null;
-var BUILD = '1.5';
+var BUILD = '1.6';
 
 var CFG = {
   chargeTime: 0.55,     // seconds to full charge
@@ -218,7 +218,7 @@ function fire(power) {
 
 function hurt() {
   if (P.inv > 0 || G.state !== 'play') return;
-  P.hp--; P.inv = 1.35;
+  P.hp--; P.inv = 1.55;
   G.shake = Math.max(G.shake, 13);
   G.hitstop = Math.max(G.hitstop, 0.075);
   G.hurtFlash = 1;
@@ -295,8 +295,8 @@ var WAVES = [
   { crawlers: 3 },
   { crawlers: 5, spitters: 1 },
   { crawlers: 6, spitters: 1 },
-  { crawlers: 7, spitters: 2, darters: 1 },
-  { crawlers: 8, spitters: 2, darters: 2 },
+  { crawlers: 6, spitters: 2, darters: 1 },
+  { crawlers: 7, spitters: 2, darters: 2 },
   { boss: 1 }
 ];
 
@@ -410,8 +410,8 @@ function updateEnemies(dt) {
       e.y += (uy * push + ux * 0.55) * e.speed * dt;
       e.timer -= dt;
       if (e.timer <= 0 && d < 480) {
-        e.timer = Math.max(1.15, 2.5 - G.wave * 0.12);
-        enemyShoot(e, Math.atan2(dy, dx), 200 + G.wave * 6);
+        e.timer = Math.max(1.6, 3.0 - G.wave * 0.1);
+        enemyShoot(e, Math.atan2(dy, dx), 175 + G.wave * 5);
       }
     } else if (e.type === 'darter') {
       if (e.dash > 0) {
@@ -931,6 +931,15 @@ return {
   devStartAt: function (n) { start(false); G.wave = 0; startWave(n); },
   devEnd: function (winNow) { if (winNow) { win(); } else { P.hp = 0; die(); } },
   get enemies() { return enemies.length; },
+  snapshot: function () {
+    return {
+      px: P.x, py: P.y, vx: P.vx, vy: P.vy, hp: P.hp, inv: P.inv,
+      wave: G.wave, state: G.state, score: G.score, combo: G.combo,
+      W: W, H: H,
+      enemies: enemies.map(function (e) { return { x: e.x, y: e.y, r: e.r, type: e.type, hp: e.hp }; }),
+      ebullets: ebullets.map(function (b) { return { x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: b.r }; })
+    };
+  },
   bossInfo: function () {
     for (var i = 0; i < enemies.length; i++) {
       if (enemies[i].type === 'boss') return { hp: Math.max(0, enemies[i].hp), max: enemies[i].maxhp };
