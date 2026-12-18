@@ -5,7 +5,7 @@ var R = (function () {
 var cv = document.getElementById('game');
 var ctx = cv.getContext('2d', { alpha: false });
 var W = 360, H = 640, DPR = 1, bg = null;
-var BUILD = '1.6';
+var BUILD = '1.7';
 
 var CFG = {
   chargeTime: 0.55,     // seconds to full charge
